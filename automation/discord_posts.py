@@ -12,10 +12,13 @@ from zoneinfo import ZoneInfo
 
 CENTRAL = ZoneInfo('America/Chicago')
 ANCHOR = date(2026, 10, 3)
+SPANKY_CAMPAIGN = "Spanky's Memorial Mini Campaign"
+TUESDAY_ONE_SHOT = "Yummytaco's Weekly One-Shot — 1e / 2e / AD&D"
+RESUME_DATES = {SPANKY_CAMPAIGN: date(2026, 12, 6), TUESDAY_ONE_SHOT: date(2026, 12, 8)}
 GAMES = [
-    (0, '18:00', "Spanky's Memorial Mini Campaign", 'YummyTaco'),
+    (0, '18:00', SPANKY_CAMPAIGN, 'YummyTaco'),
     (1, '18:30', 'Lost Mines of Phandelver', 'Larry'),
-    (2, '20:00', "Yummytaco's Weekly One-Shot — 1e / 2e / AD&D", 'YummyTaco'),
+    (2, '20:00', TUESDAY_ONE_SHOT, 'YummyTaco'),
     (3, '18:30', 'Ghosts of Saltmarsh', 'Larry'),
     (4, '18:00', 'Forgotten Realms', 'Moony'),
     (5, '18:00', 'Curse of Strahd', 'Navy'),
@@ -44,11 +47,18 @@ def game_payload(day):
     saturday = sunday + timedelta(days=6)
     lines = ['All game dates and times display in your local timezone.', '']
     for offset, clock, title, dm in GAMES:
-        stamp = start_time(sunday + timedelta(days=offset), clock)
+        session = sunday + timedelta(days=offset)
+        stamp = start_time(session, clock)
         end = f" – <t:{start_time(saturday, '17:00')}:t>" if title == "Phantom's Embrace" else ''
-        lines.extend([f'**{title}**', f'<t:{stamp}:F>{end}', f'DM: {dm or "To be confirmed"}'])
-        if title == "Spanky's Memorial Mini Campaign":
-            lines.append('Assistant DM: Larry')
+        when = f'<t:{stamp}:F>{end}'
+        resumes = RESUME_DATES.get(title)
+        if resumes and session < resumes:
+            when = f'On hold. Resumes <t:{start_time(resumes, clock)}:F>'
+        lines.extend([f'**{title}**', when, f'DM: {dm or "To be confirmed"}'])
+        if title == SPANKY_CAMPAIGN:
+            lines.extend(['Assistant DM: Larry', 'Players: 4 open spots'])
+        if title == TUESDAY_ONE_SHOT:
+            lines.append('All players are welcome. We will have a chair for everyone who shows up.')
         if title == "Phantom's Embrace":
             lines.append('Players: 5 / 8 • 3 open slots')
         lines.append('')
