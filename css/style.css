@@ -197,3 +197,9 @@ h1 {
   color: #35200f;
   border-color: #75471f;
 }
+
+/* Separate kingdom services from Forge tools. */
+.services-divider { display: flex; align-items: center; gap: 16px; max-width: 760px; margin: 24px auto; color: #6d3519; font-size: 24px; }
+.services-divider::before, .services-divider::after { content: ""; flex: 1; border-top: 3px double #6b431f; }
+.menu .crimson-rose-link { background: linear-gradient(#b94b5b, #812639); color: #fff0c7; border-color: #591728; }
+@media (max-width: 700px) { .services-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .services-menu a { font-size: 17px; padding: 14px 8px; } }
