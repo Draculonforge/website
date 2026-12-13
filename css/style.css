@@ -190,3 +190,10 @@ h1 {
   body::before { animation: none; }
   .menu a { transition: none; }
 }
+
+/* Highlight the Minecraft entry on the main menu. */
+.menu a[href="pages/minecraft.html"] {
+  background: linear-gradient(#e0b77b, #b98449);
+  color: #35200f;
+  border-color: #75471f;
+}
