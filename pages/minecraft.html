@@ -13,7 +13,7 @@
    if(!response.ok) throw Error("Unavailable");
    const d = await response.json();
    const age = Math.max(0, Math.floor((Date.now()-d.updated_at)/1000));
-   if(!Number.isFinite(age)||age>90) throw Error("Stale");
+   if(!Number.isFinite(age)||age>300) throw Error("Stale");
    put("state",d.online?"🟢 Online":"🔴 Offline");
    put("players",d.online?d.players+" / "+d.max_players:"Unavailable");
    put("day",d.online&&Number.isInteger(d.day)?"Day "+d.day:"Unavailable");
@@ -23,7 +23,7 @@
    put("time",valid?((Math.floor(minutes/60)%12)||12)+":"+String(minutes%60).padStart(2,"0")+(minutes<720?" AM":" PM"):"Unavailable");
    put("light",valid?(ticks<12000?"☀️ Daytime":"🌙 Nighttime"):"Unavailable");
    put("season",d.online&&d.season?d.season:"Unavailable");
-   put("updated","Last updated "+age+" seconds ago");
+   put("updated","Last updated "+age+" seconds ago (reports every two minutes)");
   } catch {
    put("state","⚪ Status unavailable");
    for(const key of ["players","day","time","light","season"]) put(key,"Unavailable");
