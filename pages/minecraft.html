@@ -2,6 +2,37 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Minecraft | Draculonforge</title><link rel="stylesheet" href="../css/style.css"></head>
 <body><main class="parchment"><header class="site-header"><h1>Draculonforge Minecraft</h1><p class="subtitle">Build your colony. Explore the world. Forge your adventure.</p></header>
 <nav class="menu"><a href="../index.html">Home</a><a href="community.html">Community</a></nav>
+<section class="welcome" aria-labelledby="status-title"><h2 id="status-title">Live Server Status</h2><p id="mc-state" role="status">Connecting to the server status feed…</p><dl id="mc-details" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem"><dt>Players online</dt><dd id="mc-players">Unavailable</dd><dt>World day</dt><dd id="mc-day">Unavailable</dd><dt>In-game time</dt><dd id="mc-time">Unavailable</dd><dt>Day / Night</dt><dd id="mc-light">Unavailable</dd><dt>Season</dt><dd id="mc-season">Unavailable</dd><dt>Difficulty</dt><dd>Normal</dd><dt>PvP</dt><dd>Disabled</dd><dt>Access</dt><dd>Whitelist only</dd></dl><p id="mc-updated">Waiting for a live report.</p></section>
+<script>
+(() => {
+ const endpoint = "https://minecraft-status.draculonworld.workers.dev/status";
+ const put = (id, value) => document.getElementById("mc-"+id).textContent = value;
+ async function refresh() {
+  try {
+   const response = await fetch(endpoint,{cache:"no-store",signal:AbortSignal.timeout(8000)});
+   if(!response.ok) throw Error("Unavailable");
+   const d = await response.json();
+   const age = Math.max(0, Math.floor((Date.now()-d.updated_at)/1000));
+   if(!Number.isFinite(age)||age>90) throw Error("Stale");
+   put("state",d.online?"🟢 Online":"🔴 Offline");
+   put("players",d.online?d.players+" / "+d.max_players:"Unavailable");
+   put("day",d.online&&Number.isInteger(d.day)?"Day "+d.day:"Unavailable");
+   const ticks=d.ticks;
+   const valid=d.online&&Number.isInteger(ticks)&&ticks>=0&&ticks<24000;
+   const minutes=valid?Math.floor((ticks+6000)%24000*60/1000):0;
+   put("time",valid?((Math.floor(minutes/60)%12)||12)+":"+String(minutes%60).padStart(2,"0")+(minutes<720?" AM":" PM"):"Unavailable");
+   put("light",valid?(ticks<12000?"☀️ Daytime":"🌙 Nighttime"):"Unavailable");
+   put("season",d.online&&d.season?d.season:"Unavailable");
+   put("updated","Last updated "+age+" seconds ago");
+  } catch {
+   put("state","⚪ Status unavailable");
+   for(const key of ["players","day","time","light","season"]) put(key,"Unavailable");
+   put("updated","No recent live report. The server may still be running.");
+  } finally { setTimeout(refresh,15000); }
+ }
+ refresh();
+})();
+</script>
 <section class="welcome"><h2>Official Modpack v1.0.0</h2><p>Minecraft Java 1.20.1 • Forge 47.4.28 • 70 mods</p><p>MineColonies, exploration, farming, building and adventure.</p>
 <nav class="menu"><a class="primary-link" href="../downloads/Draculonforge-Minecraft-v1.0.0-CurseForge-test.zip" download="Draculonforge-Minecraft-v1.0.0.zip">Download Modpack v1.0.0</a><a href="https://prismlauncher.org/download/">Download Prism Launcher</a></nav>
 <h2>Installation</h2><ol><li>Install Prism Launcher and sign in with a Microsoft account that owns Minecraft Java Edition.</li><li>Download the modpack ZIP. Do not extract it.</li><li>In Prism Launcher, select Add Instance, then Import, and select the ZIP.</li><li>Allow the launcher to download the mods and follow any official manual download prompts.</li><li>Launch the instance using Java 17.</li><li>Open Multiplayer and select Draculonforge Minecraft or add the address below.</li></ol>
