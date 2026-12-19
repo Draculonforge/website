@@ -11,25 +11,17 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
 CENTRAL = ZoneInfo('America/Chicago')
-ANCHOR = date(2026, 10, 3)
-SPANKY_CAMPAIGN = "Spanky's Memorial Mini Campaign"
-TUESDAY_ONE_SHOT = "Yummytaco's Weekly One-Shot — 1e / 2e / AD&D"
-RESUME_DATES = {SPANKY_CAMPAIGN: date(2026, 12, 6), TUESDAY_ONE_SHOT: date(2026, 12, 8)}
-GAMES = [
-    (0, '18:00', SPANKY_CAMPAIGN, 'YummyTaco'),
-    (1, '18:30', 'Lost Mines of Phandelver', 'Larry'),
-    (2, '20:00', TUESDAY_ONE_SHOT, 'YummyTaco'),
-    (3, '18:30', 'Ghosts of Saltmarsh', 'Larry'),
-    (4, '18:00', 'Forgotten Realms', 'Moony'),
-    (5, '18:00', 'Curse of Strahd', 'Navy'),
-    (6, '13:00', "Phantom's Embrace", 'evilfirefox911'),
-]
+def load_community():
+    return json.loads(Path(__file__).with_name('community.json').read_text(encoding='utf-8'))
+
 
 def sunday_for(day):
     return day - timedelta(days=(day.weekday() + 1) % 7)
 
 def moony_plays(day):
-    return day >= ANCHOR and (day - ANCHOR).days % 14 == 0
+    rotation = load_community()['rotation']
+    anchor = date.fromisoformat(rotation['anchor'])
+    return day >= anchor and (day - anchor).days % rotation['interval_days'] == 0
 
 def start_time(day, clock):
     return int(datetime.combine(day, time.fromisoformat(clock), CENTRAL).timestamp())
@@ -46,54 +38,36 @@ def game_payload(day):
     sunday = sunday_for(day)
     saturday = sunday + timedelta(days=6)
     lines = ['All game dates and times display in your local timezone.', '']
-    for offset, clock, title, dm in GAMES:
-        session = sunday + timedelta(days=offset)
+    community = load_community()
+    for game in community['games']:
+        session = sunday + timedelta(days=game['day'])
+        clock, title, dm = game['time'], game['title'], game['dm']
         stamp = start_time(session, clock)
-        end = f" – <t:{start_time(saturday, '17:00')}:t>" if title == "Phantom's Embrace" else ''
+        end = f" – <t:{start_time(session, game['end'])}:t>" if game.get('end') else ''
         when = f'<t:{stamp}:F>{end}'
-        resumes = RESUME_DATES.get(title)
+        resumes = date.fromisoformat(game['resume']) if game.get('resume') else None
         if resumes and session < resumes:
             when = f'On hold. Resumes <t:{start_time(resumes, clock)}:F>'
         lines.extend([f'**{title}**', when, f'DM: {dm or "To be confirmed"}'])
-        if title == SPANKY_CAMPAIGN:
-            lines.extend(['Assistant DM: Larry', 'Players: 4 open spots'])
-        if title == TUESDAY_ONE_SHOT:
-            lines.append('All players are welcome. We will have a chair for everyone who shows up.')
-        if title == "Phantom's Embrace":
-            lines.append('Players: 5 / 8 • 3 open slots')
+        lines.extend(game.get('notes', []))
         lines.append('')
+    rotation = community['rotation']
+    anchor = date.fromisoformat(rotation['anchor'])
+    interval = rotation['interval_days']
+    title, dm, clock = rotation['title'], rotation['dm'], rotation['time']
     if moony_plays(saturday):
-        stamp = start_time(saturday, '18:00')
-        lines.extend(['**Continent of Vilyra — this Saturday**', f'<t:{stamp}:F>', 'DM: Moony', ''])
+        stamp = start_time(saturday, clock)
+        lines.extend([f'**{title} — this Saturday**', f'<t:{stamp}:F>', f'DM: {dm}', ''])
     else:
-        next_game = ANCHOR if saturday < ANCHOR else saturday + timedelta(days=7)
-        stamp = start_time(next_game, '18:00')
-        lines.extend(['**Continent of Vilyra — no session this Saturday**',
-                      f'Next session: <t:{stamp}:F>', 'DM: Moony', ''])
-    lines.extend(['**PLAY-BY-POST**', "Terry's Play-by-Post • DM: Terry",
-                  'Vampire of the Masquerade • Yummytaco'])
+        next_game = anchor if saturday < anchor else saturday + timedelta(days=interval - (saturday - anchor).days % interval)
+        stamp = start_time(next_game, clock)
+        lines.extend([f'**{title} — no session this Saturday**',
+                      f'Next session: <t:{stamp}:F>', f'DM: {dm}', ''])
+    lines.extend(['**PLAY-BY-POST**', *community['play_by_post']])
     return base_payload(f'Weekly Games • {sunday:%b %d} – {saturday:%b %d, %Y}', '\n'.join(lines))
 
 def council_payload():
-    return base_payload('Meet the Council', '''Your guides and contacts across the realm.
-
-👑 **ADMINS**
-**Terry** • terrystoddart
-**Walthair** • walthair
-**Larry** • larryssanders
-
-🛡️ **MODERATORS**
-**Amanda** • cowboyangusw
-**Mary** • mary076183
-**Mama** • mamamermaid88
-
-🎲 **DUNGEON MASTERS**
-**Moony** • darkwolf1580
-**Navy** • Navyhm2002
-**EvilFoxFire** • evilfirefox911
-
-**Need help?**
-Contact an admin for server questions, a moderator for community concerns, or your DM for questions about your game.''')
+    return base_payload('Meet the Council', load_community()['council_description'])
 
 def send(payload, webhook):
     # Keep credentials out of logs and prevent accidental non-Discord destinations.
