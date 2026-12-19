@@ -1,0 +1,85 @@
+#shield [hidden] {
+  display: none;
+}
+#shield {
+  font-size: 18px;
+}
+#shield section {
+  margin: 2em auto;
+  border-top: 3px double var(--wood-mid);
+  padding-top: 1em;
+}
+#shield fieldset {
+  margin: 1em 0;
+  padding: 1em;
+  min-width: 0;
+  border: 1px solid var(--wood-mid);
+  background: #fff4ca42;
+  border-radius: 6px;
+}
+#shield legend {
+  font-weight: bold;
+  color: var(--red-ink);
+  overflow-wrap: anywhere;
+}
+#shield .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+#shield label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#shield .wide {
+  grid-column: 1/-1;
+}
+#shield :is(input, textarea, select) {
+  min-width: 0;
+  padding: 8px;
+  font:
+    16px Georgia,
+    serif;
+  background: #fff5da;
+  color: var(--ink);
+  border: 1px solid #805233;
+  border-radius: 4px;
+}
+#shield input[type="checkbox"] {
+  align-self: start;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--red-ink);
+}
+#shield button {
+  border: 2px solid var(--wood-dark);
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  color: var(--button-text);
+  font:
+    bold 17px Georgia,
+    serif;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 4px;
+}
+#shield button:hover {
+  background: var(--red-ink);
+}
+#shield .bar {
+  position: sticky;
+  top: 0;
+  background: var(--parchment);
+  border-bottom: 1px solid var(--wood-mid);
+  z-index: 2;
+}
+#shield :target {
+  scroll-margin-top: 120px;
+}
+#shield ol {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

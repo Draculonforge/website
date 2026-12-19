@@ -1,10 +1,49 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crimson Shield Administration</title><link rel="stylesheet" href="../css/style.css"></head>
-<body><main class="parchment"><header class="site-header"><h1>The Crimson Shield</h1><p class="subtitle">Administration Center</p></header>
-<section class="welcome"><h2>Staff entrance</h2><p>Discord membership and authorized roles are required. Secure authentication is not connected in this development preview.</p><button disabled>Sign in with Discord</button><p role="status">Development preview only. Editing and publishing are locked.</p></section>
-<section class="welcome"><h2>Administration tools</h2><nav class="menu" aria-label="Administration sections"><a href="#games">Games</a><a href="#council">Council</a><a href="#events">Events</a><a href="#automations">My Automations</a></nav>
-<section id="games"><h3>Weekly Games</h3><p>Manage game titles, Dungeon Masters, times, recurring sessions and cancellations.</p><button disabled>Edit schedule</button></section>
-<section id="council"><h3>Meet the Council</h3><p>Manage staff listings and announcement drafts.</p><button disabled>Edit Council</button></section>
-<section id="events"><h3>Special Events</h3><p>Create events, update dates and manage reminders.</p><button disabled>Create event</button></section>
-<section id="automations"><h3>My Automations</h3><p>Manage recurring announcements, scheduled publishing, pauses and delivery history.</p><button disabled>Create automation</button></section>
-</section><nav class="menu"><a href="../index.html">Return to the Kingdom</a></nav><footer class="site-footer"><p>Forged in Draculon</p></footer></main></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crimson Shield Administration</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/shield.css" />
+  </head>
+  <body>
+    <main class="parchment">
+      <header class="site-header">
+        <h1>The Crimson Shield</h1>
+        <p class="subtitle">Administration Center</p>
+      </header>
+      <section class="welcome" id="shield">
+        <p id="status" role="status">Checking staff access…</p>
+        <nav class="menu">
+          <a id="login" hidden href="/shield/login">Sign in with Discord</a>
+        </nav>
+        <form hidden id="editor">
+          <div class="bar">
+            <button type="submit">Save all changes</button
+            ><button type="button" id="logout">Sign out</button>
+          </div>
+          <p>
+            All dates and times use America/Chicago. Changes take effect
+            together when saved.
+          </p>
+          <nav
+            class="menu"
+            aria-label="Administration sections"
+            id="links"
+          ></nav>
+          <div id="sections"></div>
+          <h2 id="history">Delivery history</h2>
+          <p>
+            Latest 100 attempts by scheduled time. Reload for updates. Check
+            Discord before rescheduling an unconfirmed post.
+          </p>
+          <ol id="log"></ol>
+        </form>
+      </section>
+      <nav class="menu"><a href="../index.html">Return to the Kingdom</a></nav>
+      <footer class="site-footer"><p>Forged in Draculon</p></footer>
+    </main>
+    <script src="../js/shield.js"></script>
+  </body>
+</html>

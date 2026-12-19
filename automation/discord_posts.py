@@ -34,11 +34,11 @@ def base_payload(title, description):
                     'color': 9431584, 'author': {'name': 'DRACULON-World'}}],
     }
 
-def game_payload(day):
+def game_payload(day, community=None):
     sunday = sunday_for(day)
     saturday = sunday + timedelta(days=6)
     lines = ['All game dates and times display in your local timezone.', '']
-    community = load_community()
+    community = community or load_community()
     for game in community['games']:
         session = sunday + timedelta(days=game['day'])
         clock, title, dm = game['time'], game['title'], game['dm']
@@ -48,6 +48,8 @@ def game_payload(day):
         resumes = date.fromisoformat(game['resume']) if game.get('resume') else None
         if resumes and session < resumes:
             when = f'On hold. Resumes <t:{start_time(resumes, clock)}:F>'
+        if game.get('cancel') == session.isoformat():
+            when = 'Cancelled this week'
         lines.extend([f'**{title}**', when, f'DM: {dm or "To be confirmed"}'])
         lines.extend(game.get('notes', []))
         lines.append('')
@@ -55,7 +57,9 @@ def game_payload(day):
     anchor = date.fromisoformat(rotation['anchor'])
     interval = rotation['interval_days']
     title, dm, clock = rotation['title'], rotation['dm'], rotation['time']
-    if moony_plays(saturday):
+    if rotation.get('cancel') == saturday.isoformat():
+        lines.extend([f'**{title} — cancelled this Saturday**', f'DM: {dm}', ''])
+    elif saturday >= anchor and (saturday - anchor).days % interval == 0:
         stamp = start_time(saturday, clock)
         lines.extend([f'**{title} — this Saturday**', f'<t:{stamp}:F>', f'DM: {dm}', ''])
     else:
@@ -82,6 +86,7 @@ def send(payload, webhook):
         if not result.get('id'):
             raise ValueError('Discord did not confirm a message ID. Check the channel before retrying.')
         print('Discord confirmed the post. Message ID:', result['id'])
+        return result['id']
     except HTTPError as exc:
         raise ValueError(f'Discord returned HTTP {exc.code}. Check the channel before retrying.') from None
     except (URLError, TimeoutError, OSError):
