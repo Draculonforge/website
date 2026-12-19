@@ -1,0 +1,71 @@
+{
+  "games": [
+    {
+      "day": 0,
+      "time": "18:00",
+      "title": "Spanky's Memorial Mini Campaign",
+      "dm": "YummyTaco",
+      "resume": "2026-12-06",
+      "notes": [
+        "Assistant DM: Larry",
+        "Players: 4 open spots"
+      ]
+    },
+    {
+      "day": 1,
+      "time": "18:30",
+      "title": "Lost Mines of Phandelver",
+      "dm": "Larry"
+    },
+    {
+      "day": 2,
+      "time": "20:00",
+      "title": "Yummytaco's Weekly One-Shot — 1e / 2e / AD&D",
+      "dm": "YummyTaco",
+      "resume": "2026-12-08",
+      "notes": [
+        "All players are welcome. We will have a chair for everyone who shows up."
+      ]
+    },
+    {
+      "day": 3,
+      "time": "18:30",
+      "title": "Ghosts of Saltmarsh",
+      "dm": "Larry"
+    },
+    {
+      "day": 4,
+      "time": "18:00",
+      "title": "Forgotten Realms",
+      "dm": "Moony"
+    },
+    {
+      "day": 5,
+      "time": "18:00",
+      "title": "Curse of Strahd",
+      "dm": "Navy"
+    },
+    {
+      "day": 6,
+      "time": "13:00",
+      "end": "17:00",
+      "title": "Phantom's Embrace",
+      "dm": "evilfirefox911",
+      "notes": [
+        "Players: 5 / 8 • 3 open slots"
+      ]
+    }
+  ],
+  "rotation": {
+    "title": "Continent of Vilyra",
+    "dm": "Moony",
+    "time": "18:00",
+    "anchor": "2026-10-03",
+    "interval_days": 14
+  },
+  "play_by_post": [
+    "Terry's Play-by-Post • DM: Terry",
+    "Vampire of the Masquerade • Yummytaco"
+  ],
+  "council_description": "Your guides and contacts across the realm.\n\n👑 **ADMINS**\n**Terry** • terrystoddart\n**Walthair** • walthair\n**Larry** • larryssanders\n\n🛡️ **MODERATORS**\n**Amanda** • cowboyangusw\n**Mary** • mary076183\n**Mama** • mamamermaid88\n\n🎲 **DUNGEON MASTERS**\n**Moony** • darkwolf1580\n**Navy** • Navyhm2002\n**EvilFoxFire** • evilfirefox911\n\n**Need help?**\nContact an admin for server questions, a moderator for community concerns, or your DM for questions about your game."
+}
